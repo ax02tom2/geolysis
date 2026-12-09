@@ -84,7 +84,7 @@ def _terzaghi_time_factor_from_degree(degree_percent):
     # excess pore-pressure ratio directly. Subtracting the series from 1.0
     # loses precision near complete consolidation, and a fixed Tv upper bound
     # incorrectly truncates valid targets arbitrarily close to 100%.
-    target_remaining = 1.0 - U / 100.0
+    target_remaining = (100.0 - U) / 100.0
 
     def remaining_ratio(tv):
         remaining = 0.0
