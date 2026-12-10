@@ -2,6 +2,7 @@
 import streamlit as st
 import logging
 import hashlib
+import re
 import pandas as pd
 import plotly.graph_objects as go
 from io import StringIO
@@ -25,10 +26,13 @@ def _normalize_spt_profile_effective_stress(profile):
     """Normalize legacy case variants of the SPT effective-stress CSV column."""
     normalized = profile.copy()
     canonical = "Effective_Stress_KPa"
-    aliases = [
-        column for column in normalized.columns
-        if str(column).strip().casefold() == canonical.casefold()
-    ]
+    if not normalized.columns.is_unique:
+        raise ValueError("SPT CSV 欄名重複，請先整理欄位。")
+    # pandas appends .1, .2, ... to identical CSV headers. Treat those
+    # columns as aliases too, rather than silently accepting the first.
+    alias_pattern = re.compile(re.escape(canonical.casefold()) + r"(?:\.\d+)?$")
+    aliases = [column for column in normalized.columns
+               if alias_pattern.fullmatch(str(column).strip().casefold())]
     if not aliases:
         normalized[canonical] = None
         return normalized
@@ -42,11 +46,11 @@ def _normalize_spt_profile_effective_stress(profile):
         raw = normalized[column]
         converted = pd.to_numeric(raw, errors="coerce")
         nonblank = raw.notna() & raw.astype(str).str.strip().ne("")
-        invalid = nonblank & converted.isna()
+        invalid = nonblank & (converted.isna() | converted.isin([float("inf"), -float("inf")]))
         if invalid.any():
             rows = [str(index + 2) for index in normalized.index[invalid][:5]]
             raise ValueError(
-                f"SPT CSV 欄位「{column}」含非數字有效覆土應力；"
+                f"SPT CSV 欄位「{column}」含非數字或非有限值有效覆土應力；"
                 f"請檢查資料列 {', '.join(rows)}。"
             )
         if stress is None:
@@ -192,7 +196,9 @@ def render_module_3(expanded=False):
         csv_file=st.file_uploader("上傳逐深度 SPT CSV（UTF-8）",type=['csv'],key='m3_csv_upload')
         csv_text=st.text_area("或貼上 CSV 內容",value="",height=100,key="m3_profile",placeholder="Depth_m,N,Effective_Stress_KPa,Soil_Behavior,Apply_Dilatancy,Burland_Material,Rod_Length_m")
         profile_source_bytes=csv_file.getvalue() if csv_file is not None else csv_text.encode("utf-8")
-        profile_source_signature=hashlib.sha256(profile_source_bytes).hexdigest()
+        profile_source_signature=(hashlib.sha256(profile_source_bytes).hexdigest(),
+            float(er),float(cb),float(cs),float(rod_len),soil_behavior_code,
+            cn_method,float(cn_cap),bool(dilatancy))
         if st.session_state.get("m3_profile_confirm_signature") != profile_source_signature:
             st.session_state["m3_profile_confirm"] = False
             st.session_state["m3_profile_confirm_signature"] = profile_source_signature

@@ -31,7 +31,10 @@ def _patch_transfer_ui(monkeypatch, transfer, checkbox_values):
     monkeypatch.setattr(
         module4.st,
         "checkbox",
-        lambda label, value=False, key=None: checkbox_values.get(key, value),
+        lambda label, value=False, key=None, **kwargs: checkbox_values.get(
+            key, next((v for k, v in checkbox_values.items()
+                       if "_conditions_" in k and key.startswith(k + "_")), value)
+        ),
     )
     monkeypatch.setattr(module4.st, "caption", lambda *args, **kwargs: None)
     monkeypatch.setattr(module4.st, "warning", lambda *args, **kwargs: None)

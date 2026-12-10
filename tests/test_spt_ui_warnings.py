@@ -49,3 +49,17 @@ def test_spt_effective_stress_aliases_reject_non_numeric_nonblank_values():
     })
     with pytest.raises(ValueError, match="含非數字"):
         _normalize_spt_profile_effective_stress(profile)
+
+
+@pytest.mark.parametrize("alias", ["Effective_Stress_KPa.1", "effective_stress_kpa.2"])
+def test_spt_effective_stress_rejects_conflicting_duplicate_csv_headers(alias):
+    profile = pd.DataFrame({"Effective_Stress_KPa": [100.0], alias: [200.0]})
+    with pytest.raises(ValueError, match="數值不一致"):
+        _normalize_spt_profile_effective_stress(profile)
+
+
+@pytest.mark.parametrize("value", [float("inf"), -float("inf")])
+def test_spt_effective_stress_rejects_infinite_values(value):
+    profile = pd.DataFrame({"Effective_Stress_KPa": [value]})
+    with pytest.raises(ValueError, match="非有限值"):
+        _normalize_spt_profile_effective_stress(profile)
