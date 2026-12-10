@@ -1,3 +1,12 @@
+2026-12-10 Asia/Taipei — consolidation / SPT / settlement transfer / seismic uplift maintenance
+Verified source commit: 37c713b87f5b29695884d8b902eab4b51207273d
+- Full suite: 751 passed, 1 warning (run 48498439667); targeted Module/Web suite: 697 passed, 1 warning (run 48498439732). Python 3.11 compileall passed in both. The sole warning is an invalid escape in the new uplift test regex, corrected in the subsequent documentation/test cleanup; its results must be verified separately.
+- Previous source commit 85adffa4: 740 passed in the full suite; finite-time consolidation inverse residual precision corrected.
+- SPT CSV: reject conflicting duplicate/case-variant effective-stress columns and infinite values; changing shared correction inputs invalidates the previous profile review.
+- Module 4/5: bind transfer confirmation to current method inputs and hash full linked SPT profile contents. Supersedes PR #324, whose old tests failed due to stale confirmation selectors/mock signature and changed input sequencing.
+- Module 5: regression tests for seismic uplift Wf+Ws+Wc, +/-kv*Ws, zero U, inconsistent weights, FS minimum and inclined base. Retain project-specific confirmation of the applicable load combination; no new bearing/uplift equations.
+- Scope: five modules retained, no RQD/core-log/PDF functionality restored. CI is not independent site-design certification. Streamlit Cloud deployment address/version not verified.
+
 Build: geolysis Web — mandatory footing-type validation for Module 4 ↔ Module 5 transfers
 Date: 2026-11-19 Asia/Taipei (UTC+08:00)
 PR #245 merged: e3d06f620db2e5f3f1664f02191cc3c180f88773.

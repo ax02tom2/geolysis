@@ -1901,7 +1901,7 @@ def test_seismic_uplift_rejects_fs_below_usace_minimum_and_inclined_base():
 
 
 def test_seismic_uplift_rejects_inconsistent_resisting_and_structure_weights():
-    with pytest.raises(ValueError, match="Wf\+Ws\+Wc"):
+    with pytest.raises(ValueError, match=r"Wf\+Ws\+Wc"):
         seismic_uplift_stability_cases(
             resisting_weight_kN=700.0,
             structure_seismic_weight_kN=800.0,

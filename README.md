@@ -107,3 +107,12 @@ GitHub Actions 使用 Python 3.11，包含指定回歸測試與完整測試目�
 `geolysis_ui/state.py` 集中處理計算結果快取與輸入簽章：重新計算前清除舊結果、儲存結果及其輸入簽章，並在顯示前確認目前輸入仍與結果相符。這可避免不同模組各自實作時出現舊結果未更新的差異。
 
 2026-11-24 PR #308（地震 qeq／抗浮傾斜基底防護）PR-head 與 post-merge main：完整測試 **702 passed**；指定 Module/Web 測試 **652 passed**；Python 3.11 active-module compileall 通過。PR-head runs 45335585659／45335585724；main runs 45335910120／45335910089。PR #308 已合併至 main：2a15bed6c43f967a53d3ff1973d510d964ea451a。
+
+
+## 2026-12-10 維護驗證
+
+- 程式提交 `37c713b`：完整測試 **751 passed、1 warning**（[Actions](https://github.com/ax02tom2/geolysis/actions/runs/48498439667)）；指定模組與 Web 回歸測試 **697 passed、1 warning**（[Actions](https://github.com/ax02tom2/geolysis/actions/runs/48498439732)），兩者 Python 3.11 編譯均通過。唯一警告來自新增抗浮測試的 regex 跳脫字元，後續文件／測試整理已改用 raw string；整理提交的測試須另行查證。
+- 固結時間率：反算剩餘孔壓比例採 `(100-U)/100`，有限時間不視為完全固結。
+- SPT：檢查大小寫及重複欄位衝突、非有限覆土壓力；共用修正參數改動須重新確認剖面。
+- 模組四／五：地層、試驗、載重及相關方法輸入變更後，須重新確認跨模組條件；連結 SPT 剖面以完整資料內容雜湊比對。
+- 地震抗浮保留專案規範重量組合確認及既有適用限制，新增邊界回歸測試。線上部署版本尚未驗證，CI 不代表場址設計認證。
